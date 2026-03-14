@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Início - Dashboard</title>
+    <meta charset="UTF-8">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; background-color: #f4f6f9; margin: 0; color: #333;
+        }
+        .dashboard-card { 
+            background: white; padding: 50px; border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center;
+            width: 100%; max-width: 500px;
+        }
+        h1 { color: #2b5876; margin-bottom: 10px; font-size: 28px; }
+        p { font-size: 18px; margin-bottom: 40px; color: #666; }
+        
+        /* Área para a futura IA */
+        .ai-area {
+            background: #e9ecef; border-radius: 8px; padding: 20px;
+            margin-bottom: 30px; text-align: left;
+        }
+        .ai-area h3 { margin-top: 0; color: #4e4376; font-size: 16px; }
+        .ai-area textarea {
+            width: 100%; height: 80px; padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; box-sizing: border-box; resize: vertical; margin-bottom: 10px;
+        }
+        .ai-area button {
+            background: #4e4376; color: white; border: none; padding: 10px 20px;
+            border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+        .ai-area button:hover { background: #2b5876; }
+
+        a.btn-logout { 
+            display: inline-block; text-decoration: none; color: white; 
+            background-color: #dc3545; padding: 12px 25px; border-radius: 6px; 
+            font-weight: bold; transition: background 0.3s;
+        }
+        a.btn-logout:hover { background-color: #c82333; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-card">
+        <!-- O Nome do Usuário será injetado aqui via JavaScript/URL no momento em que eu conectar isso no backend -->
+        <h1 id="welcome-message">Bem-vindo(a)!</h1>
+        <p>Você acessou o sistema com sucesso.</p>
+
+        <div class="ai-area">
+            <h3>✨ Assitente de IA</h3>
+            <textarea id="ai-input" placeholder="Faça uma pergunta para a Inteligência Artificial..."></textarea>
+            <button onclick="perguntarIA()" id="ai-btn">Enviar Pergunta</button>
+            <p id="ai-resposta" style="margin-top: 15px; font-size: 14px; color: #333; font-style: italic;"></p>
+        </div>
+
+        <a href="/login" class="btn-logout">Sair do Sistema</a>
+    </div>
+
+    <script>
+        // Lógica simples para pegar o nome do usuário da URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const username = urlParams.get('user');
+        if (username) {
+            document.getElementById('welcome-message').innerText = `Bem-vindo(a), ${username}!`;
+        }
+
+        // Lógica de Integração com a Inteligência Artificial
+        async function perguntarIA() {
+            const inputElement = document.getElementById('ai-input');
+            const respostaElement = document.getElementById('ai-resposta');
+            const btnElement = document.getElementById('ai-btn');
+
+            const perguntaDigitada = inputElement.value.trim();
+            if (!perguntaDigitada) return;
+
+            // Altera botão enquanto carrega
+            btnElement.innerText = "Pensando...";
+            btnElement.disabled = true;
+            respostaElement.innerText = "";
+
+            try {
+                // Chama a rota que criamos no nosso servidor web (server.js)
+                const resposta = await fetch('/api/ia', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pergunta: perguntaDigitada })
+                });
+                
+                const dadosConvertidos = await resposta.json();
+                // Mostra a resposta na tela
+                respostaElement.innerText = dadosConvertidos.resposta;
+            } catch (erro) {
+                respostaElement.innerText = "Erro ao conectar com o servidor.";
+            } finally {
+                // Restaura o botão
+                btnElement.innerText = "Enviar Pergunta";
+                btnElement.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
