@@ -90,7 +90,7 @@ app.post('/login', (req, res) => {
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 // IMPORTANTE: Você precisa colocar sua chave real do Google Gemini aqui!
-const genAI = new GoogleGenerativeAI("AIzaSyA0x6d_5k3Nlv-JSjDFd9OiEbxliyIfZOM");
+const genAI = new GoogleGenerativeAI("Api vem Aqui");
 
 // ... Rotas existentes ...
 
